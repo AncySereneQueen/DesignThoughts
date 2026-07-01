@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loading</title>
+    <style>
+        .windmill {
+            position: relative;
+            width: 60px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        /* The vertical tower */
+        .stand {
+            width: 6px;
+            height: 50px;
+            background: #555;
+            border-radius: 2px;
+        }
+
+        /* The rotating parts */
+        .blades {
+            position: absolute;
+            top: 15px;
+            width: 2px;
+            height: 2px;
+            background: #333;
+            animation: rotate-windmill 3s linear infinite;
+        }
+
+        /* Creating 4 blades using pseudo-elements */
+        .blades::before,
+        .blades::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 4px;
+            background: #777;
+            transform: translate(-50%, -50%);
+            border-radius: 2px;
+        }
+
+        .blades::after {
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+
+        @keyframes rotate-windmill {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="scene">
+    <div class="windmill">
+        <div class="stand"></div>
+        <div class="blades"></div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loading</title>
+    <style>
+        .scene {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .letter-box {
+            position: relative;
+            width: 100px;
+            height: 120px;
+            background: #c0392b; /* Mailbox Red */
+            border-radius: 8px 8px 2px 2px;
+        }
+
+        /* The mail slot */
+        .slot {
+            position: absolute;
+            top: 25px;
+            left: 10%;
+            width: 80%;
+            height: 8px;
+            background: #2c3e50;
+            border-radius: 4px;
+            z-index: 1;
+        }
+
+        /* The front cover to hide the letter as it drops */
+        .front-panel {
+            position: absolute;
+            top: 33px; /* Just below the slot */
+            width: 100%;
+            height: 87px;
+            background: #c0392b;
+            border-radius: 0 0 2px 2px;
+            z-index: 3;
+        }
+
+        .letter {
+            position: absolute;
+            top: -40px;
+            left: 20%;
+            width: 60px;
+            height: 40px;
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            z-index: 2;
+            animation: post-letter 3s ease-in-out infinite;
+        }
+
+        /* Decorative envelope line */
+        .letter::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 48%, #bdc3c7 49%, #bdc3c7 51%, transparent 52%),
+            linear-gradient(45deg, transparent 48%, #bdc3c7 49%, #bdc3c7 51%, transparent 52%);
+        }
+
+        @keyframes post-letter {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            40% {
+                transform: translateY(65px) scale(1); /* Moves to slot */
+                opacity: 1;
+            }
+            60%, 100% {
+                transform: translateY(120px) scale(0.8); /* Drops inside */
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="scene">
+    <div class="scene">
+        <div class="letter-box">
+            <div class="slot"></div>
+            <div class="letter"></div>
+            <div class="front-panel"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

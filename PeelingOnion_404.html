@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peeling Onion 404</title>
+<style>
+    .onion-container {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 50px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0f0; /* Empty space color */
+        border-radius: 50%;
+        border: 2px dashed #ccc;
+    }
+
+    .core {
+        font-family: sans-serif;
+        color: #999;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .layer {
+        position: absolute;
+        border-radius: 50%;
+        border: 2px solid #5e315e;
+        background: radial-gradient(circle, #dfb3df 0%, #7d4a7d 100%);
+        transition: all 0.5s ease-in-out;
+        animation: peel-off 1s forwards;
+    }
+
+    /* Layer Sizing */
+    .layer-5 { width: 100%; height: 100%; animation-delay: 0s; z-index: 5; }
+    .layer-4 { width: 85%; height: 85%; animation-delay: 1s; z-index: 4; }
+    .layer-3 { width: 70%; height: 70%; animation-delay: 2s; z-index: 3; }
+    .layer-2 { width: 55%; height: 55%; animation-delay: 3s; z-index: 2; }
+    .layer-1 { width: 40%; height: 40%; animation-delay: 4s; z-index: 1; }
+
+    @keyframes peel-off {
+        0% {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+        70% {
+            transform: scale(1.2) rotate(15deg);
+            opacity: 0.5;
+        }
+        100% {
+            transform: scale(1.5) rotate(30deg);
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+</style>
+</head>
+<body>
+<main class="scene">
+    <div class="onion-container">
+        <div class="layer layer-5"></div>
+        <div class="layer layer-4"></div>
+        <div class="layer layer-3"></div>
+        <div class="layer layer-2"></div>
+        <div class="layer layer-1"></div>
+        <div class="core">Not Found</div>
+    </div>
+</main>
+</body>
+</html>

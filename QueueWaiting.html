@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loading</title>
+   <style>
+       :root {
+           --person-size: 40px;
+           --gap: 20px;
+           --step-dist: calc(var(--person-size) + var(--gap));
+       }
+
+       .scene {
+           display: flex;
+           align-items: center;
+           gap: 40px;
+           padding: 50px;
+           font-family: sans-serif;
+       }
+
+       .counter {
+           width: 80px;
+           height: 100px;
+           background: #333;
+           color: white;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 12px;
+           border-radius: 4px;
+       }
+
+       .queue {
+           display: flex;
+           gap: var(--gap);
+           /* Moves 4 positions so the 5th person reaches the front */
+           animation: walk-forward 8s steps(4) forwards;
+       }
+
+       .person {
+           width: var(--person-size);
+           height: var(--person-size);
+           background: #bdc3c7;
+           border-radius: 50%;
+           flex-shrink: 0;
+           position: relative;
+       }
+
+       /* Head indicator for direction */
+       .person::after {
+           content: '';
+           position: absolute;
+           right: -5px;
+           top: 15px;
+           width: 10px;
+           height: 10px;
+           background: inherit;
+           border-radius: 50%;
+       }
+
+       .person.special {
+           background: #e74c3c; /* Distinct color for last person */
+           box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+       }
+
+       @keyframes walk-forward {
+           0% {
+               transform: translateX(0);
+           }
+           100% {
+               /* Calculated as: (number of people - 1) * step distance */
+               transform: translateX(calc(-4 * var(--step-dist)));
+           }
+       }
+
+       /* Optional: Fade out people as they "finish" at the counter */
+       .person:nth-child(1) { animation: leave 1.5s forwards; }
+       .person:nth-child(2) { animation: leave 1.5s 2s forwards; }
+       .person:nth-child(3) { animation: leave 1.5s 4s forwards; }
+       .person:nth-child(4) { animation: leave 1.5s 6s forwards; }
+
+       @keyframes leave {
+           80% { opacity: 1; transform: translateY(0); }
+           100% { opacity: 0; transform: translateY(-20px); }
+       }
+       </style>
+</head>
+<body>
+<main class="scene">
+    <div class="scene">
+        <div class="counter">Counter</div>
+        <div class="queue">
+            <div class="person"></div>
+            <div class="person"></div>
+            <div class="person"></div>
+            <div class="person"></div>
+            <div class="person special"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

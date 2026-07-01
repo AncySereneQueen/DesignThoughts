@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balloon Pop Animation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.9), transparent 16rem),
+        linear-gradient(180deg, #9bd7ff 0%, #e9f8ff 58%, #89b966 58%, #4e8d48 100%);
+    }
+
+    .scene {
+      position: relative;
+      width: min(92vw, 760px);
+      height: min(78vh, 560px);
+      overflow: hidden;
+    }
+
+    .floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28%;
+      background: linear-gradient(180deg, #68a85b, #3f7b3f);
+      border-top: 3px solid rgba(42, 90, 42, 0.35);
+    }
+
+    .shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 25.5%;
+      width: 140px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(24, 55, 37, 0.24);
+      transform: translateX(-50%) scale(0);
+      animation: shadow 4.5s ease-in-out infinite;
+    }
+
+    .balloon-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 29%;
+      width: 156px;
+      height: 218px;
+      transform: translateX(-50%);
+      animation: float 4.5s ease-in-out infinite;
+    }
+
+    .balloon {
+      position: absolute;
+      inset: 0 0 40px;
+      border-radius: 48% 48% 52% 52% / 42% 42% 58% 58%;
+      background:
+        radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.88) 0 10%, transparent 11%),
+        radial-gradient(circle at 68% 78%, rgba(110, 0, 43, 0.24), transparent 34%),
+        linear-gradient(135deg, #ff6d9e, #e51f68 58%, #a80846);
+      box-shadow:
+        inset -18px -24px 32px rgba(92, 0, 41, 0.24),
+        0 20px 34px rgba(89, 21, 46, 0.2);
+      transform-origin: 50% 85%;
+      animation: balloon-pop 4.5s ease-in-out infinite;
+    }
+
+    .knot {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      width: 26px;
+      height: 22px;
+      border-radius: 50% 50% 45% 45%;
+      background: #b60b4a;
+      transform: translateX(-50%) rotate(45deg);
+      animation: knot-pop 4.5s ease-in-out infinite;
+    }
+
+    .string {
+      position: absolute;
+      left: 50%;
+      bottom: -62px;
+      width: 2px;
+      height: 92px;
+      background: rgba(74, 52, 48, 0.75);
+      transform-origin: top;
+      animation: string-snap 4.5s ease-in-out infinite;
+    }
+
+    .burst {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+    }
+
+    .spark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 9px;
+      height: 3px;
+      border-radius: 99px;
+      background: #fff9a8;
+      opacity: 0;
+      transform: rotate(var(--angle)) translateX(0);
+      animation: spark 4.5s ease-out infinite;
+    }
+
+    .piece {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      width: var(--w);
+      height: var(--h);
+      background: linear-gradient(135deg, #ff78a9, #b8074b);
+      border-radius: 70% 18% 62% 20%;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(var(--r));
+      animation: fall 4.5s cubic-bezier(0.14, 0.72, 0.24, 1) infinite;
+      animation-delay: var(--delay);
+    }
+
+    .piece::after {
+      content: "";
+      position: absolute;
+      inset: 18% 14% auto auto;
+      width: 35%;
+      height: 25%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .piece-1 { --x1: -146px; --x2: -196px; --y: 292px; --r: 16deg; --end: 186deg; --w: 42px; --h: 28px; --delay: 0s; }
+    .piece-2 { --x1: -86px; --x2: -118px; --y: 319px; --r: -34deg; --end: -158deg; --w: 34px; --h: 24px; --delay: 0.02s; }
+    .piece-3 { --x1: -18px; --x2: -24px; --y: 330px; --r: 46deg; --end: 242deg; --w: 48px; --h: 31px; --delay: 0.04s; }
+    .piece-4 { --x1: 56px; --x2: 94px; --y: 306px; --r: -18deg; --end: -220deg; --w: 37px; --h: 27px; --delay: 0.01s; }
+    .piece-5 { --x1: 132px; --x2: 184px; --y: 284px; --r: 24deg; --end: 198deg; --w: 44px; --h: 25px; --delay: 0.03s; }
+    .piece-6 { --x1: 7px; --x2: 38px; --y: 348px; --r: -64deg; --end: 126deg; --w: 26px; --h: 42px; --delay: 0.05s; }
+    .piece-7 { --x1: -62px; --x2: -72px; --y: 343px; --r: 72deg; --end: 308deg; --w: 29px; --h: 39px; --delay: 0.08s; }
+    .piece-8 { --x1: 92px; --x2: 128px; --y: 336px; --r: -82deg; --end: -282deg; --w: 31px; --h: 36px; --delay: 0.06s; }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateX(-50%) translateY(18px) scale(0.96);
+      }
+      18%, 38% {
+        transform: translateX(-50%) translateY(-16px) scale(1.02);
+      }
+      44%, 100% {
+        transform: translateX(-50%) translateY(-16px) scale(1.02);
+      }
+    }
+
+    @keyframes balloon-pop {
+      0% {
+        opacity: 1;
+        transform: scale(0.74);
+      }
+      28% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      38% {
+        opacity: 1;
+        transform: scale(1.13, 1.08);
+      }
+      43% {
+        opacity: 1;
+        transform: scale(1.24, 1.16);
+      }
+      45%, 100% {
+        opacity: 0;
+        transform: scale(1.46, 0.18);
+      }
+    }
+
+    @keyframes knot-pop {
+      0%, 43% {
+        opacity: 1;
+      }
+      45%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes string-snap {
+      0%, 43% {
+        opacity: 1;
+        transform: rotate(0deg) scaleY(1);
+      }
+      47% {
+        opacity: 1;
+        transform: rotate(16deg) scaleY(0.8);
+      }
+      56%, 100% {
+        opacity: 0;
+        transform: rotate(38deg) translateY(90px) scaleY(0.45);
+      }
+    }
+
+    @keyframes shadow {
+      0%, 100% {
+        transform: translateX(-50%) scale(0.62);
+        opacity: 0.14;
+      }
+      28%, 43% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.24;
+      }
+      55%, 100% {
+        transform: translateX(-50%) scale(1.38);
+        opacity: 0.12;
+      }
+    }
+
+    @keyframes spark {
+      0%, 43% {
+        opacity: 0;
+        transform: rotate(var(--angle)) translateX(0) scaleX(0.2);
+      }
+      45% {
+        opacity: 1;
+      }
+      53%, 100% {
+        opacity: 0;
+        transform: rotate(var(--angle)) translateX(98px) scaleX(1.1);
+      }
+    }
+
+    @keyframes fall {
+      0%, 43% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--r)) scale(0.4);
+      }
+      45% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--x1) * 0.25), -70px) rotate(var(--r)) scale(1);
+      }
+      72% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--x1)), 110px) rotate(calc(var(--end) * 0.55)) scale(1);
+      }
+      88%, 100% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--x2)), var(--y)) rotate(var(--end)) scale(1);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .scene {
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .piece {
+        scale: 0.78;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="CSS animation of a balloon popping and its pieces falling to the ground">
+    <div class="floor"></div>
+    <div class="shadow"></div>
+
+    <div class="balloon-wrap">
+      <div class="balloon"></div>
+      <div class="knot"></div>
+      <div class="string"></div>
+    </div>
+
+    <div class="burst" aria-hidden="true">
+      <span class="spark" style="--angle: 0deg"></span>
+      <span class="spark" style="--angle: 45deg"></span>
+      <span class="spark" style="--angle: 90deg"></span>
+      <span class="spark" style="--angle: 135deg"></span>
+      <span class="spark" style="--angle: 180deg"></span>
+      <span class="spark" style="--angle: 225deg"></span>
+      <span class="spark" style="--angle: 270deg"></span>
+      <span class="spark" style="--angle: 315deg"></span>
+    </div>
+
+    <div class="piece piece-1"></div>
+    <div class="piece piece-2"></div>
+    <div class="piece piece-3"></div>
+    <div class="piece piece-4"></div>
+    <div class="piece piece-5"></div>
+    <div class="piece piece-6"></div>
+    <div class="piece piece-7"></div>
+    <div class="piece piece-8"></div>
+  </main>
+</body>
+</html>

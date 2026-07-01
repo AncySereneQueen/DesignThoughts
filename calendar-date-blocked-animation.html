@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar Date Blocked Animation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.9), transparent 16rem),
+        linear-gradient(135deg, #d9f0ff, #f2f5fb 54%, #dbe7dd);
+    }
+
+    .scene {
+      position: relative;
+      width: min(92vw, 620px);
+      height: min(78vh, 520px);
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+    }
+
+    .calendar {
+      width: min(88vw, 430px);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(47, 71, 96, 0.16);
+      box-shadow: 0 28px 60px rgba(54, 72, 91, 0.2);
+    }
+
+    .calendar-top {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #396b8d, #223c5b);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0;
+      position: relative;
+    }
+
+    .calendar-top::before,
+    .calendar-top::after {
+      content: "";
+      position: absolute;
+      top: 17px;
+      width: 18px;
+      height: 34px;
+      border-radius: 99px;
+      background: #dfe8ef;
+      box-shadow: inset 0 -6px 0 rgba(57, 76, 95, 0.18);
+    }
+
+    .calendar-top::before {
+      left: 78px;
+    }
+
+    .calendar-top::after {
+      right: 78px;
+    }
+
+    .weekdays,
+    .dates {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .weekdays {
+      padding: 14px 16px 8px;
+      color: #6c7c89;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      background: #f7fafc;
+      border-bottom: 1px solid #e5edf2;
+    }
+
+    .dates {
+      gap: 8px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .day {
+      position: relative;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #314456;
+      background: #f6f9fb;
+      border: 1px solid #e7eef3;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .muted {
+      color: #b3bec7;
+      background: #fbfcfd;
+    }
+
+    .blocked-day {
+      color: #8b1b2c;
+      background: #fff7f8;
+      border-color: #f4c2cb;
+      animation: mark-date 4s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .blocked-day .number {
+      position: relative;
+      z-index: 3;
+    }
+
+    .blocked-day::before,
+    .blocked-day::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 84%;
+      height: 8px;
+      border-radius: 99px;
+      background: #d92546;
+      opacity: 0;
+      transform-origin: center;
+      z-index: 4;
+      animation: draw-cross 4s ease-in-out infinite;
+    }
+
+    .blocked-day::before {
+      transform: translate(-50%, -50%) rotate(45deg) scaleX(0);
+    }
+
+    .blocked-day::after {
+      transform: translate(-50%, -50%) rotate(-45deg) scaleX(0);
+      animation-delay: 0.22s;
+    }
+
+    .stamp {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 110px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 4px solid #d92546;
+      border-radius: 7px;
+      color: #d92546;
+      background: rgba(255, 255, 255, 0.86);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(1.9);
+      animation: stamp-blocked 4s cubic-bezier(0.22, 0.82, 0.26, 1) infinite;
+      z-index: 8;
+    }
+
+    .marker {
+      position: absolute;
+      right: 44px;
+      top: 74px;
+      width: 74px;
+      height: 132px;
+      border-radius: 12px 12px 9px 9px;
+      background: linear-gradient(135deg, #f24f67, #ad1b34);
+      transform: rotate(-18deg) translateY(-120px);
+      transform-origin: 50% 90%;
+      animation: marker-tap 4s ease-in-out infinite;
+      box-shadow: 0 18px 30px rgba(124, 28, 43, 0.22);
+      z-index: 10;
+    }
+
+    .marker::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -20px;
+      width: 32px;
+      height: 34px;
+      border-radius: 0 0 14px 14px;
+      background: #333d4b;
+      transform: translateX(-50%);
+    }
+
+    .marker::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -35px;
+      width: 18px;
+      height: 22px;
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      background: #1e2630;
+      transform: translateX(-50%);
+    }
+
+    .pulse {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 84px;
+      height: 84px;
+      border: 3px solid rgba(217, 37, 70, 0.42);
+      border-radius: 50%;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: pulse 4s ease-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes marker-tap {
+      0%, 18% {
+        opacity: 0;
+        transform: rotate(-18deg) translateY(-120px);
+      }
+      31% {
+        opacity: 1;
+        transform: rotate(-18deg) translateY(0);
+      }
+      38% {
+        transform: rotate(-18deg) translateY(-8px);
+      }
+      46%, 100% {
+        opacity: 0;
+        transform: rotate(-18deg) translateY(-145px);
+      }
+    }
+
+    @keyframes mark-date {
+      0%, 28% {
+        background: #fff7f8;
+        box-shadow: none;
+      }
+      36%, 100% {
+        background: #ffe8ec;
+        box-shadow:
+          inset 0 0 0 3px rgba(217, 37, 70, 0.28),
+          0 8px 16px rgba(217, 37, 70, 0.18);
+      }
+    }
+
+    @keyframes draw-cross {
+      0%, 35% {
+        opacity: 0;
+      }
+      45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(var(--angle, 45deg)) scaleX(1);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(var(--angle, 45deg)) scaleX(1);
+      }
+    }
+
+    .blocked-day::before {
+      --angle: 45deg;
+    }
+
+    .blocked-day::after {
+      --angle: -45deg;
+    }
+
+    @keyframes stamp-blocked {
+      0%, 42% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-12deg) scale(1.9);
+      }
+      52% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-12deg) scale(0.92);
+      }
+      60%, 100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 44% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+      }
+      54% {
+        opacity: 1;
+      }
+      78%, 100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.55);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .calendar {
+        width: 94vw;
+      }
+
+      .calendar-top {
+        height: 72px;
+        font-size: 24px;
+      }
+
+      .dates {
+        gap: 6px;
+        padding: 12px;
+      }
+
+      .weekdays {
+        padding-inline: 12px;
+      }
+
+      .marker {
+        right: 24px;
+        transform: scale(0.82) rotate(-18deg) translateY(-120px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="Animation showing a date marked as blocked in a calendar">
+    <div class="calendar">
+      <div class="calendar-top">July 2026</div>
+      <div class="weekdays">
+        <div>Sun</div>
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+      </div>
+      <div class="dates">
+        <div class="day muted">28</div>
+        <div class="day muted">29</div>
+        <div class="day muted">30</div>
+        <div class="day">1</div>
+        <div class="day">2</div>
+        <div class="day">3</div>
+        <div class="day">4</div>
+        <div class="day">5</div>
+        <div class="day">6</div>
+        <div class="day">7</div>
+        <div class="day">8</div>
+        <div class="day">9</div>
+        <div class="day">10</div>
+        <div class="day">11</div>
+        <div class="day">12</div>
+        <div class="day">13</div>
+        <div class="day">14</div>
+        <div class="day blocked-day">
+          <span class="number">15</span>
+          <span class="stamp">BLOCKED</span>
+          <span class="pulse"></span>
+        </div>
+        <div class="day">16</div>
+        <div class="day">17</div>
+        <div class="day">18</div>
+        <div class="day">19</div>
+        <div class="day">20</div>
+        <div class="day">21</div>
+        <div class="day">22</div>
+        <div class="day">23</div>
+        <div class="day">24</div>
+        <div class="day">25</div>
+        <div class="day">26</div>
+        <div class="day">27</div>
+        <div class="day">28</div>
+        <div class="day">29</div>
+        <div class="day">30</div>
+        <div class="day">31</div>
+        <div class="day muted">1</div>
+      </div>
+    </div>
+    <div class="marker" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

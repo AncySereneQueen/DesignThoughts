@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue at Counter Animation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background:
+        linear-gradient(180deg, #f7fbff 0 58%, #d9e4df 58% 100%),
+        #f7fbff;
+    }
+
+    .scene {
+      position: relative;
+      width: min(96vw, 940px);
+      height: min(72vh, 520px);
+      min-height: 390px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(77, 107, 141, 0.08) 1px, transparent 1px) 0 58% / 44px 42%,
+        linear-gradient(180deg, #ffffff 0 58%, #ccd8d1 58% 100%);
+      border: 1px solid rgba(43, 67, 86, 0.16);
+      border-radius: 8px;
+      box-shadow: 0 22px 50px rgba(42, 59, 82, 0.18);
+    }
+
+    .back-wall {
+      position: absolute;
+      inset: 0 0 42%;
+      background:
+        linear-gradient(90deg, transparent 0 28%, rgba(93, 121, 153, 0.09) 28% 28.4%, transparent 28.4% 100%),
+        linear-gradient(180deg, #fbfdff, #eef5f7);
+    }
+
+    .counter {
+      position: absolute;
+      left: 5%;
+      top: 34%;
+      width: 210px;
+      height: 112px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, #6f8ba2, #3f5f77);
+      box-shadow: 0 15px 30px rgba(29, 52, 69, 0.18);
+      z-index: 5;
+    }
+
+    .counter::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      top: -20px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #96b0c3, #628199);
+    }
+
+    .counter::after {
+      content: "";
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: 24px;
+      height: 15px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .clerk {
+      position: absolute;
+      left: 108px;
+      top: 120px;
+      width: 64px;
+      height: 104px;
+      z-index: 4;
+    }
+
+    .clerk .head,
+    .person .head {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f0bc8e;
+      transform: translateX(-50%);
+      box-shadow: inset -6px -5px 0 rgba(126, 78, 45, 0.12);
+    }
+
+    .clerk .body {
+      position: absolute;
+      left: 50%;
+      top: 36px;
+      width: 54px;
+      height: 64px;
+      border-radius: 18px 18px 8px 8px;
+      background: #266b78;
+      transform: translateX(-50%);
+    }
+
+    .queue-line {
+      position: absolute;
+      left: 150px;
+      right: 46px;
+      top: 66%;
+      height: 8px;
+      border-radius: 99px;
+      background: repeating-linear-gradient(90deg, #8aa0a5 0 36px, transparent 36px 58px);
+      opacity: 0.5;
+    }
+
+    .service-spot {
+      position: absolute;
+      left: 174px;
+      top: calc(66% - 42px);
+      width: 76px;
+      height: 76px;
+      border: 3px dashed rgba(37, 86, 107, 0.38);
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    .person {
+      --x0: 720px;
+      --x1: 608px;
+      --x2: 496px;
+      --x3: 384px;
+      --x4: 272px;
+      --x5: 160px;
+      position: absolute;
+      left: var(--x0);
+      top: calc(66% - 88px);
+      width: 68px;
+      height: 124px;
+      z-index: 3;
+      animation: move-up 12s steps(5, end) infinite;
+    }
+
+    .person .body {
+      position: absolute;
+      left: 50%;
+      top: 38px;
+      width: 52px;
+      height: 66px;
+      border-radius: 18px 18px 12px 12px;
+      background: var(--shirt, #4f7fb7);
+      transform: translateX(-50%);
+      box-shadow: inset -8px -8px 0 rgba(22, 37, 56, 0.12);
+    }
+
+    .person .body::before,
+    .person .body::after {
+      content: "";
+      position: absolute;
+      top: 13px;
+      width: 12px;
+      height: 44px;
+      border-radius: 99px;
+      background: var(--shirt, #4f7fb7);
+      transform-origin: top;
+      animation: arm-swing 0.55s ease-in-out infinite alternate;
+    }
+
+    .person .body::before {
+      left: -9px;
+      transform: rotate(12deg);
+    }
+
+    .person .body::after {
+      right: -9px;
+      transform: rotate(-12deg);
+      animation-delay: -0.27s;
+    }
+
+    .leg {
+      position: absolute;
+      top: 98px;
+      width: 13px;
+      height: 30px;
+      border-radius: 99px;
+      background: #314253;
+      transform-origin: top;
+      animation: walk 0.55s ease-in-out infinite alternate;
+    }
+
+    .leg-left {
+      left: 24px;
+      transform: rotate(12deg);
+    }
+
+    .leg-right {
+      right: 24px;
+      transform: rotate(-12deg);
+      animation-delay: -0.27s;
+    }
+
+    .person::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 54px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(35, 55, 58, 0.16);
+      transform: translateX(-50%);
+    }
+
+    .person-1 {
+      --x0: 160px;
+      --x1: 40px;
+      --x2: 40px;
+      --x3: 40px;
+      --x4: 40px;
+      --x5: 40px;
+      --shirt: #517894;
+    }
+
+    .person-2 {
+      --x0: 272px;
+      --x1: 160px;
+      --x2: 40px;
+      --x3: 40px;
+      --x4: 40px;
+      --x5: 40px;
+      --shirt: #6d7f45;
+    }
+
+    .person-3 {
+      --x0: 384px;
+      --x1: 272px;
+      --x2: 160px;
+      --x3: 40px;
+      --x4: 40px;
+      --x5: 40px;
+      --shirt: #92714c;
+    }
+
+    .person-4 {
+      --x0: 496px;
+      --x1: 384px;
+      --x2: 272px;
+      --x3: 160px;
+      --x4: 40px;
+      --x5: 40px;
+      --shirt: #766ba9;
+    }
+
+    .person-5 {
+      --x0: 608px;
+      --x1: 496px;
+      --x2: 384px;
+      --x3: 272px;
+      --x4: 160px;
+      --x5: 40px;
+      --shirt: #3e8f89;
+    }
+
+    .last-person {
+      --x0: 720px;
+      --x1: 608px;
+      --x2: 496px;
+      --x3: 384px;
+      --x4: 272px;
+      --x5: 160px;
+      --shirt: #e3425f;
+      filter: drop-shadow(0 12px 16px rgba(169, 21, 58, 0.25));
+      z-index: 6;
+    }
+
+    .last-person .head {
+      background: #ffd0a6;
+    }
+
+    .badge {
+      position: absolute;
+      left: 50%;
+      top: 52px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff36b;
+      border: 2px solid rgba(122, 37, 20, 0.24);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .arrival-ring {
+      position: absolute;
+      left: 194px;
+      top: calc(66% - 18px);
+      width: 34px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(227, 66, 95, 0.34);
+      opacity: 0;
+      z-index: 2;
+      animation: arrive 12s ease-in-out infinite;
+    }
+
+    @keyframes move-up {
+      0% {
+        left: var(--x0);
+      }
+      20% {
+        left: var(--x1);
+      }
+      40% {
+        left: var(--x2);
+      }
+      60% {
+        left: var(--x3);
+      }
+      80% {
+        left: var(--x4);
+      }
+      100% {
+        left: var(--x5);
+      }
+    }
+
+    @keyframes walk {
+      from {
+        transform: rotate(13deg);
+      }
+      to {
+        transform: rotate(-13deg);
+      }
+    }
+
+    @keyframes arm-swing {
+      from {
+        transform: rotate(14deg);
+      }
+      to {
+        transform: rotate(-14deg);
+      }
+    }
+
+    @keyframes arrive {
+      0%, 88% {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      94%, 100% {
+        opacity: 1;
+        transform: scale(1.6);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .scene {
+        width: 100vw;
+        height: 100vh;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .counter {
+        left: 3%;
+        transform: scale(0.82);
+        transform-origin: left top;
+      }
+
+      .clerk {
+        left: 72px;
+        transform: scale(0.82);
+        transform-origin: left top;
+      }
+
+      .person {
+        transform: scale(0.72);
+        transform-origin: bottom center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="Animation showing people waiting in a queue at a counter">
+    <div class="back-wall"></div>
+    <div class="clerk" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+    </div>
+    <div class="counter" aria-hidden="true"></div>
+    <div class="queue-line" aria-hidden="true"></div>
+    <div class="service-spot" aria-hidden="true"></div>
+    <div class="arrival-ring" aria-hidden="true"></div>
+
+    <div class="person person-1" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+    <div class="person person-2" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+    <div class="person person-3" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+    <div class="person person-4" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+    <div class="person person-5" aria-hidden="true">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+    <div class="person last-person" aria-label="The last person in the queue is highlighted and moves to the counter">
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="badge"></div>
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+  </main>
+</body>
+</html>

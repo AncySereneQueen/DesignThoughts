@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotating Windmills Icon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #eef7f2;
+      font-family: Arial, sans-serif;
+    }
+
+    .icon {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.95) 0 18px, transparent 19px),
+        linear-gradient(180deg, #aee4ff 0 64%, #72bb66 64% 100%);
+      box-shadow: 0 18px 34px rgba(35, 70, 56, 0.22);
+    }
+
+    .hill {
+      position: absolute;
+      left: -22px;
+      right: -22px;
+      bottom: -18px;
+      height: 72px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #79c46f, #4f9c51);
+    }
+
+    .windmill {
+      position: absolute;
+      bottom: 35px;
+      width: 48px;
+      height: 96px;
+    }
+
+    .windmill.large {
+      left: 64px;
+      bottom: 36px;
+      transform: scale(1.08);
+      z-index: 3;
+    }
+
+    .windmill.small-left {
+      left: 23px;
+      bottom: 32px;
+      transform: scale(0.72);
+      z-index: 2;
+    }
+
+    .windmill.small-right {
+      right: 18px;
+      bottom: 30px;
+      transform: scale(0.66);
+      z-index: 2;
+    }
+
+    .tower {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 30px;
+      height: 76px;
+      clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+      background: linear-gradient(90deg, #e9edf0, #b7c3ca);
+      transform: translateX(-50%);
+      box-shadow: inset -6px 0 0 rgba(76, 92, 102, 0.13);
+    }
+
+    .tower::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      width: 7px;
+      height: 36px;
+      border-radius: 99px;
+      background: rgba(55, 82, 93, 0.28);
+      transform: translateX(-50%);
+    }
+
+    .nacelle {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      width: 24px;
+      height: 18px;
+      border-radius: 12px;
+      background: #eef2f3;
+      transform: translateX(-50%);
+      z-index: 3;
+      box-shadow: inset -4px -3px 0 rgba(85, 105, 115, 0.16);
+    }
+
+    .blades {
+      position: absolute;
+      left: 50%;
+      top: 21px;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      animation: spin 1.2s linear infinite;
+      z-index: 4;
+    }
+
+    .small-left .blades {
+      animation-duration: 1.55s;
+    }
+
+    .small-right .blades {
+      animation-duration: 1.35s;
+      animation-direction: reverse;
+    }
+
+    .blade {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 36px;
+      border-radius: 90% 90% 8px 8px;
+      background: linear-gradient(180deg, #ffffff, #dbe6ea);
+      transform-origin: 50% 6px;
+      box-shadow: 0 1px 3px rgba(35, 58, 65, 0.14);
+    }
+
+    .blade:nth-child(1) {
+      transform: translate(-50%, -6px) rotate(0deg);
+    }
+
+    .blade:nth-child(2) {
+      transform: translate(-50%, -6px) rotate(120deg);
+    }
+
+    .blade:nth-child(3) {
+      transform: translate(-50%, -6px) rotate(240deg);
+    }
+
+    .hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #d5e0e4;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 46px;
+      height: 16px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.78);
+      animation: drift 5s ease-in-out infinite alternate;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      bottom: 5px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud::before {
+      left: 7px;
+      width: 19px;
+      height: 19px;
+    }
+
+    .cloud::after {
+      right: 8px;
+      width: 24px;
+      height: 24px;
+    }
+
+    .cloud.one {
+      right: 22px;
+      top: 32px;
+    }
+
+    .cloud.two {
+      left: 25px;
+      top: 58px;
+      width: 38px;
+      opacity: 0.68;
+      animation-delay: -2s;
+    }
+
+    @keyframes spin {
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateX(-5px);
+      }
+      to {
+        transform: translateX(7px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="icon" aria-label="Small animated icon of rotating windmills">
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+    <div class="hill"></div>
+
+    <div class="windmill small-left">
+      <div class="tower"></div>
+      <div class="nacelle"></div>
+      <div class="blades">
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="hub"></div>
+      </div>
+    </div>
+
+    <div class="windmill large">
+      <div class="tower"></div>
+      <div class="nacelle"></div>
+      <div class="blades">
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="hub"></div>
+      </div>
+    </div>
+
+    <div class="windmill small-right">
+      <div class="tower"></div>
+      <div class="nacelle"></div>
+      <div class="blades">
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="blade"></div>
+        <div class="hub"></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
