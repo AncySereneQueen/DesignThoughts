@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entry Banned to Lion Cage</title>
+  <style>
+    :root {
+      --sky: #9fd6f2;
+      --grass: #6aa85f;
+      --ground: #9b7248;
+      --cage: #2f3640;
+      --warning: #f5c542;
+      --danger: #c83737;
+      --shirt: #287c91;
+      --skin: #8f583c;
+      --lion: #c98a2c;
+      --mane: #7a3f1c;
+      --paper: #fff9e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #263238;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #172027;
+    }
+
+    .stage {
+      position: relative;
+      width: min(980px, 96vw);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 10px solid #111820;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 14% 14%, #fff7b8 0 5%, transparent 5.4%),
+        linear-gradient(var(--sky) 0 66%, var(--grass) 66% 79%, var(--ground) 79%);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      isolation: isolate;
+    }
+
+    .cloud {
+      position: absolute;
+      top: 9%;
+      left: -20%;
+      width: 150px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      animation: cloud 18s linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      bottom: 12px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud::before {
+      left: 24px;
+      width: 56px;
+      height: 56px;
+    }
+
+    .cloud::after {
+      right: 28px;
+      width: 72px;
+      height: 72px;
+    }
+
+    .cloud.two {
+      top: 20%;
+      width: 110px;
+      height: 34px;
+      animation-delay: -8s;
+      animation-duration: 24s;
+      opacity: 0.72;
+    }
+
+    .path {
+      position: absolute;
+      left: -4%;
+      right: 36%;
+      bottom: -9%;
+      height: 35%;
+      background: linear-gradient(100deg, #d4b07a, #a87b4e);
+      clip-path: polygon(0 60%, 100% 16%, 100% 66%, 0 100%);
+      opacity: 0.95;
+    }
+
+    .cage {
+      position: absolute;
+      right: 7%;
+      bottom: 18%;
+      width: 32%;
+      height: 48%;
+      border: 8px solid var(--cage);
+      border-bottom-width: 12px;
+      border-radius: 8px 8px 2px 2px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 27px, var(--cage) 27px 35px),
+        linear-gradient(#d6edf6, #b7d6c8);
+      box-shadow: inset 0 -18px 0 rgba(0, 0, 0, 0.08), 0 10px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .cage::before {
+      content: "";
+      position: absolute;
+      inset: 31% -8px auto -8px;
+      height: 8px;
+      background: var(--cage);
+      box-shadow: 0 54px 0 var(--cage);
+    }
+
+    .cage-top {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      top: -16%;
+      height: 18%;
+      border-radius: 70% 70% 0 0;
+      border: 8px solid var(--cage);
+      border-bottom: 0;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .lion {
+      position: absolute;
+      right: 19%;
+      bottom: 25%;
+      width: 15%;
+      height: 25%;
+      animation: lion-breathe 1.7s ease-in-out infinite;
+    }
+
+    .lion-body {
+      position: absolute;
+      left: 28%;
+      bottom: 0;
+      width: 62%;
+      height: 48%;
+      border-radius: 44% 48% 35% 35%;
+      background: var(--lion);
+    }
+
+    .lion-tail {
+      position: absolute;
+      right: -5%;
+      bottom: 32%;
+      width: 42%;
+      height: 42%;
+      border: 6px solid var(--lion);
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 80% 0 0;
+      transform: rotate(-10deg);
+    }
+
+    .lion-tail::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: -7px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--mane);
+    }
+
+    .lion-head {
+      position: absolute;
+      left: 0;
+      top: 11%;
+      width: 54%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--mane);
+    }
+
+    .lion-face {
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      background: #d99b36;
+    }
+
+    .lion-face::before,
+    .lion-face::after {
+      content: "";
+      position: absolute;
+      top: 34%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1f130d;
+    }
+
+    .lion-face::before {
+      left: 27%;
+    }
+
+    .lion-face::after {
+      right: 27%;
+    }
+
+    .lion-nose {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      width: 12px;
+      height: 8px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #2b1710;
+    }
+
+    .barrier {
+      position: absolute;
+      left: 52%;
+      bottom: 24%;
+      width: 6px;
+      height: 31%;
+      background: #2f3640;
+      transform-origin: bottom center;
+      animation: barrier-drop 7s ease-in-out infinite;
+    }
+
+    .barrier::before {
+      content: "";
+      position: absolute;
+      left: -98px;
+      top: 9px;
+      width: 205px;
+      height: 20px;
+      border: 3px solid #902c2c;
+      background: repeating-linear-gradient(135deg, #ffe48a 0 24px, #b83131 24px 48px);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .visitor {
+      position: absolute;
+      left: 10%;
+      bottom: 21%;
+      width: 10%;
+      height: 31%;
+      animation: walk-stop 7s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    .head {
+      position: absolute;
+      left: 33%;
+      top: 0;
+      width: 34%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--skin);
+    }
+
+    .hair {
+      position: absolute;
+      left: 29%;
+      top: -2%;
+      width: 42%;
+      height: 20%;
+      border-radius: 50% 50% 20% 20%;
+      background: #1f1a17;
+    }
+
+    .body {
+      position: absolute;
+      left: 27%;
+      top: 24%;
+      width: 46%;
+      height: 36%;
+      border-radius: 16px 16px 6px 6px;
+      background: var(--shirt);
+    }
+
+    .arm {
+      position: absolute;
+      top: 28%;
+      width: 12%;
+      height: 31%;
+      border-radius: 999px;
+      background: var(--skin);
+      transform-origin: top center;
+    }
+
+    .arm.left {
+      left: 20%;
+      animation: arm-swing-left 0.56s ease-in-out infinite alternate;
+    }
+
+    .arm.right {
+      right: 20%;
+      animation: arm-swing-right 0.56s ease-in-out infinite alternate;
+    }
+
+    .leg {
+      position: absolute;
+      top: 58%;
+      width: 13%;
+      height: 39%;
+      border-radius: 999px;
+      background: #22313b;
+      transform-origin: top center;
+    }
+
+    .leg.left {
+      left: 34%;
+      animation: leg-swing-left 0.56s ease-in-out infinite alternate;
+    }
+
+    .leg.right {
+      right: 34%;
+      animation: leg-swing-right 0.56s ease-in-out infinite alternate;
+    }
+
+    .guard {
+      position: absolute;
+      left: 45%;
+      bottom: 22%;
+      width: 9%;
+      height: 30%;
+      animation: guard-hand 7s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    .guard .head {
+      background: #7a4a35;
+    }
+
+    .guard .body {
+      background: #263238;
+    }
+
+    .cap {
+      position: absolute;
+      left: 27%;
+      top: -4%;
+      width: 46%;
+      height: 15%;
+      border-radius: 50% 50% 12% 12%;
+      background: #111820;
+    }
+
+    .guard .arm.right {
+      transform: rotate(-90deg);
+      animation: none;
+      background: #7a4a35;
+    }
+
+    .sign {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      width: min(360px, 39%);
+      transform: translateX(-50%);
+      padding: 14px 18px 16px;
+      border: 6px solid #111820;
+      border-radius: 8px;
+      background: var(--paper);
+      text-align: center;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22);
+      animation: sign-pop 7s ease-in-out infinite;
+      z-index: 8;
+    }
+
+    .sign::before {
+      content: "";
+      display: block;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      border: 9px solid var(--danger);
+      background:
+        linear-gradient(45deg, transparent 42%, var(--danger) 43% 57%, transparent 58%),
+        var(--warning);
+    }
+
+    .sign-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 3vw, 2.15rem);
+      line-height: 1;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--danger);
+    }
+
+    .sign-text {
+      margin: 8px 0 0;
+      font-size: clamp(0.78rem, 1.55vw, 1.08rem);
+      line-height: 1.2;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #172027;
+    }
+
+    .caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3%;
+      text-align: center;
+      color: #fff8d6;
+      font-size: clamp(0.9rem, 1.8vw, 1.35rem);
+      font-weight: 800;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+      letter-spacing: 0;
+      z-index: 10;
+    }
+
+    .dust {
+      position: absolute;
+      left: 34%;
+      bottom: 20%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 244, 201, 0.76);
+      box-shadow: 16px 8px 0 rgba(255, 244, 201, 0.5), 34px 0 0 rgba(255, 244, 201, 0.42);
+      animation: dust 7s ease-in-out infinite;
+    }
+
+    @keyframes cloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(130vw); }
+    }
+
+    @keyframes walk-stop {
+      0% { transform: translateX(0); }
+      42% { transform: translateX(260%); }
+      51% { transform: translateX(260%) rotate(-3deg); }
+      65% { transform: translateX(250%) rotate(0); }
+      100% { transform: translateX(250%); }
+    }
+
+    @keyframes arm-swing-left {
+      from { transform: rotate(26deg); }
+      to { transform: rotate(-22deg); }
+    }
+
+    @keyframes arm-swing-right {
+      from { transform: rotate(-26deg); }
+      to { transform: rotate(22deg); }
+    }
+
+    @keyframes leg-swing-left {
+      from { transform: rotate(-20deg); }
+      to { transform: rotate(20deg); }
+    }
+
+    @keyframes leg-swing-right {
+      from { transform: rotate(20deg); }
+      to { transform: rotate(-20deg); }
+    }
+
+    @keyframes barrier-drop {
+      0%, 31% { transform: rotate(-72deg); }
+      45%, 100% { transform: rotate(0deg); }
+    }
+
+    @keyframes guard-hand {
+      0%, 32% { transform: translateY(0); }
+      45%, 56% { transform: translateY(-2%) rotate(-2deg); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes sign-pop {
+      0%, 30% { transform: translateX(-50%) translateY(-130%); opacity: 0; }
+      42%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+
+    @keyframes lion-breathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(2px) scale(1.025); }
+    }
+
+    @keyframes dust {
+      0%, 25% { opacity: 0; transform: translateX(-70px) scale(0.6); }
+      36%, 47% { opacity: 1; transform: translateX(0) scale(1); }
+      60%, 100% { opacity: 0; transform: translateX(32px) scale(1.25); }
+    }
+
+    @media (max-width: 620px) {
+      .stage {
+        width: 100vw;
+        min-height: 100vh;
+        border: 0;
+        border-radius: 0;
+        aspect-ratio: auto;
+      }
+
+      .sign {
+        top: 7%;
+        width: 84%;
+      }
+
+      .cage {
+        right: 3%;
+        width: 44%;
+        height: 38%;
+        bottom: 24%;
+      }
+
+      .lion {
+        right: 20%;
+        width: 24%;
+        bottom: 31%;
+      }
+
+      .visitor {
+        width: 18%;
+        left: 2%;
+        bottom: 26%;
+      }
+
+      .guard {
+        width: 16%;
+        left: 45%;
+        bottom: 27%;
+      }
+
+      .barrier {
+        left: 57%;
+        bottom: 30%;
+      }
+
+      .barrier::before {
+        left: -70px;
+        width: 146px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Animated scene showing that entry to the lion cage is banned for the general public">
+    <div class="cloud"></div>
+    <div class="cloud two"></div>
+    <div class="path"></div>
+
+    <section class="sign" aria-label="Warning sign">
+      <h1 class="sign-title">No Entry</h1>
+      <p class="sign-text">Lion cage entry is strictly prohibited for the general public</p>
+    </section>
+
+    <div class="cage" aria-hidden="true">
+      <div class="cage-top"></div>
+    </div>
+
+    <div class="lion" aria-hidden="true">
+      <div class="lion-tail"></div>
+      <div class="lion-body"></div>
+      <div class="lion-head">
+        <div class="lion-face">
+          <div class="lion-nose"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="barrier" aria-hidden="true"></div>
+
+    <div class="guard" aria-hidden="true">
+      <div class="cap"></div>
+      <div class="hair"></div>
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="arm left"></div>
+      <div class="arm right"></div>
+      <div class="leg left"></div>
+      <div class="leg right"></div>
+    </div>
+
+    <div class="visitor" aria-hidden="true">
+      <div class="hair"></div>
+      <div class="head"></div>
+      <div class="body"></div>
+      <div class="arm left"></div>
+      <div class="arm right"></div>
+      <div class="leg left"></div>
+      <div class="leg right"></div>
+    </div>
+
+    <div class="dust" aria-hidden="true"></div>
+    <div class="caption">Entry banned to the lion cage for common visitors</div>
+  </main>
+</body>
+</html>
